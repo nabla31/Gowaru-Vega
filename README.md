@@ -1,25 +1,26 @@
 # Gowaru-Vega
 
-Sélection francophone issue de [Gowaru Nuvio Providers](https://github.com/Gowaru/gowaru-nuvio-providers).
+Dépôt de transition visant à porter une sélection francophone issue de [Gowaru Nuvio Providers](https://github.com/Gowaru/gowaru-nuvio-providers) vers le format natif de Vega.
 
 ## Installation
 
-Si votre version de Vega accepte le format de dépôt Nuvio, ajoutez :
-
+URL du manifeste :
 `https://raw.githubusercontent.com/nabla31/Gowaru-Vega/main/manifest.json`
 
-## Providers inclus
+## État actuel — important
 
-**Films et séries :** 1jour1film, Coflix, Flemmix, Frenchstream, Movix, Nakios, Papadustream, StreamZo, Webflix, Wookafr, MovieBox.
+Le manifeste a été converti au format Vega (tableau JSON avec `display_name`, `value`, `version`, `icon`, `type` et `disabled`). Les 24 entrées sont actuellement désactivées : leurs bundles présents dans `providers/*.js` sont des scrapers Nuvio et ne sont pas encore portés vers l'API native Vega.
 
-**Animés :** Anime-Sama, AnimesUltra, AnimeVOSTFR, AnimoFlix, Aniverse, French-Anime, French-Manga, Jetanimes, Neko-Sama, VoirAnime, VoirAnime (Anisama), Vostfree, AnimeSite.
+**Ne pas activer les entrées pour l'instant.** Un portage fonctionnel nécessite des modules Vega dans `providers/<value>/` puis leur compilation dans `dist/<value>/` (`catalog`, `posts`, `meta`, `stream`, et éventuellement `episodes`/ `settings`). Le simple changement du manifeste ne convertit pas le code des scrapers.
 
-Les providers désactivés ou explicitement signalés comme non résolvables dans le manifeste amont sont exclus. Les bundles sont repris sans modification fonctionnelle. La disponibilité des sites et des flux peut changer ; les tests CI ne garantissent pas la lecture effective des flux.
+## Sélection
 
-## Tests automatisés
+24 sources francophones sont répertoriées : 11 films/séries et 13 animés. Elles restent désactivées jusqu'à leur portage et leurs tests dans Vega.
 
-GitHub Actions valide le JSON, les champs obligatoires, les IDs uniques, les fichiers référencés et la syntaxe JavaScript.
+## Validation
 
-## Compatibilité et licence
+GitHub Actions valide la structure native du manifeste Vega et la syntaxe des bundles historiques. Cela ne constitue pas un test de lecture ni une validation des modules natifs Vega.
 
-Le schéma et les bundles viennent du projet Gowaru Nuvio Providers. La compatibilité Vega dépend de la prise en charge du même format/runtime et reste à confirmer dans l'application. Les fichiers repris restent soumis à la GPL-3.0 (voir LICENSE).
+## Licence
+
+Les bundles repris restent soumis à leur licence amont GPL-3.0 (voir `LICENSE`).

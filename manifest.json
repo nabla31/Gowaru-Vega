@@ -43,7 +43,8 @@
     "version": "2.0.0",
     "icon": "https://ww.animesultra.space/favicon.ico",
     "type": "anime",
-    "disabled": false
+    "disabled": false,
+    "hasSettings": true
   },
   {
     "display_name": "AnimeVOSTFR",
@@ -185,7 +186,8 @@
     "version": "0.3.0",
     "icon": "https://on.jetanimes.com/wp-content/uploads/2023/11/cropped-favicon-32x32-1.png",
     "type": "anime",
-    "disabled": false
+    "disabled": false,
+    "hasSettings": true
   },
   {
     "display_name": "SenAnimes",
@@ -339,7 +341,8 @@
     "version": "0.1.0",
     "icon": "https://dessinanime.cc/icon.svg",
     "type": "anime",
-    "disabled": false
+    "disabled": false,
+    "hasSettings": true
   },
   {
     "display_name": "ToonAnime",

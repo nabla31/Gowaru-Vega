@@ -1,0 +1,14 @@
+{
+  "name": "gowaru-vega-providers",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Modules Vega portés depuis Gowaru Nuvio Providers",
+  "license": "GPL-3.0",
+  "scripts": {
+    "build": "node scripts/build-providers.mjs",
+    "test": "node scripts/test-providers.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.2"
+  }
+}

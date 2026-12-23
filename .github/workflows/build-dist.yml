@@ -1,0 +1,94 @@
+name: Build provider modules
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'providers/nuvio/**'
+      - 'providers/types.ts'
+      - 'providers/*.js'
+      - 'scripts/build-providers.mjs'
+      - 'package.json'
+      - 'manifest.json'
+      - '.github/workflows/build-dist.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download Nuvio provider bundles
+        run: |
+          set -euo pipefail
+          mkdir -p providers
+          node - <<'NODE'
+          const fs = require('fs');
+          const https = require('https');
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8')).slice(1);
+          const base = 'https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/';
+          const get = (url) => new Promise((resolve, reject) => {
+            https.get(url, (res) => {
+              if (res.statusCode !== 200) { reject(new Error(`${url} -> HTTP ${res.statusCode}`)); return; }
+              const chunks = [];
+              res.on('data', (chunk) => chunks.push(chunk));
+              res.on('end', () => resolve(Buffer.concat(chunks)));
+            }).on('error', reject);
+          });
+          (async () => {
+            for (const entry of manifest) {
+              const target = `providers/${entry.value}.js`;
+              if (fs.existsSync(target)) continue;
+              const content = await get(`${base}${entry.value}.js`);
+              fs.writeFileSync(target, content);
+              console.log(`Downloaded ${target} (${content.length} bytes)`);
+            }
+          })().catch((error) => { console.error(error.message); process.exit(1); });
+          NODE
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build modules
+        run: npm run build
+      - name: Check built modules
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          for (const entry of manifest.slice(1)) {
+            for (const file of ['catalog', 'posts', 'meta', 'stream', 'episodes']) {
+              const path = `dist/${entry.value}/${file}.js`;
+              if (!fs.existsSync(path)) throw new Error(`Missing ${path}`);
+              const code = fs.readFileSync(path, 'utf8');
+              if (!code.startsWith(`// @vega-provider ${entry.value}\n// @vega-version ${entry.version}\n`)) {
+                throw new Error(`Bad header in ${path}`);
+              }
+            }
+          }
+          console.log('All enabled dist modules are present.');
+          NODE
+      - name: Sync manifest settings flags
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          for (const entry of manifest.slice(1)) {
+            if (fs.existsSync(`dist/${entry.value}/settings.js`)) entry.hasSettings = true;
+            else delete entry.hasSettings;
+          }
+          fs.writeFileSync('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+          NODE
+      - name: Commit generated files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist providers manifest.json
+          if git diff --cached --quiet; then echo "No generated changes."; exit 0; fi
+          git commit -m "Build Vega provider modules [skip ci]"
+          git push

@@ -2,7 +2,7 @@
   {
     "type": "source",
     "name": "nabla31",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "1jour1film",
@@ -10,8 +10,16 @@
     "version": "0.1.0",
     "icon": "https://1jour1film1226.cfd/wp-content/uploads/2024/10/1J1F.jpg",
     "type": "global",
-    "disabled": true,
+    "disabled": false,
     "hasSettings": true
+  },
+  {
+    "display_name": "Anime-Ultime",
+    "value": "anime-ultime",
+    "version": "0.0.6",
+    "icon": "https://v5.anime-ultime.net/static/favicon/android-icon-192x192.png",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "Anime-Sama",
@@ -19,7 +27,15 @@
     "version": "1.2.1",
     "icon": "https://raw.githubusercontent.com/Anime-Sama/IMG/img/autres/logo.png",
     "type": "anime",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "AnimeSama.co (DLE Mirror)",
+    "value": "animesama-co",
+    "version": "1.0.16",
+    "icon": "https://raw.githubusercontent.com/Anime-Sama/IMG/img/autres/logo.png",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "AnimesUltra",
@@ -27,7 +43,7 @@
     "version": "2.0.0",
     "icon": "https://ww.animesultra.space/favicon.ico",
     "type": "anime",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "AnimeVOSTFR",
@@ -35,7 +51,7 @@
     "version": "1.1.55",
     "icon": "https://animevostfr.org/wp-content/uploads/luffy-icon.jpg",
     "type": "anime",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "AnimoFlix",
@@ -43,7 +59,7 @@
     "version": "1.0.20",
     "icon": "https://animoflix.to/img/logo.png",
     "type": "anime",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "Coflix",
@@ -51,7 +67,7 @@
     "version": "2.2.1",
     "icon": "https://coflix.gold/images/favicon-coflix.png",
     "type": "global",
-    "disabled": true,
+    "disabled": false,
     "hasSettings": true
   },
   {
@@ -60,8 +76,16 @@
     "version": "0.3.1",
     "icon": "https://www.french-anime.fr/fav/favicon-32x32.png",
     "type": "anime",
-    "disabled": true,
+    "disabled": false,
     "hasSettings": true
+  },
+  {
+    "display_name": "DuLourd",
+    "value": "dulourd",
+    "version": "1.0.14",
+    "icon": "https://www.dulourd.hair/templates/dulourd2/icon/favicon.png",
+    "type": "global",
+    "disabled": false
   },
   {
     "display_name": "Flemmix",
@@ -69,7 +93,16 @@
     "version": "1.0.14",
     "icon": "https://flemmix.me/favicon.ico",
     "type": "global",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "Fluneo",
+    "value": "fluneo",
+    "version": "1.1.0",
+    "icon": "https://myfluneo.eu/favicon.ico",
+    "type": "anime",
+    "disabled": false,
+    "hasSettings": true
   },
   {
     "display_name": "French-Manga",
@@ -77,7 +110,16 @@
     "version": "1.0.16",
     "icon": "https://w16.french-manga.net/favicon.ico",
     "type": "anime",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "VoirAnime.homes",
+    "value": "voiranime-homes",
+    "version": "0.3.2",
+    "icon": "https://voiranime.homes/img/icon.ico",
+    "type": "anime",
+    "disabled": false,
+    "hasSettings": true
   },
   {
     "display_name": "Frenchstream",
@@ -85,7 +127,7 @@
     "version": "2.0.24",
     "icon": "https://french-stream.one/favicon.ico",
     "type": "global",
-    "disabled": true,
+    "disabled": false,
     "hasSettings": true
   },
   {
@@ -94,8 +136,24 @@
     "version": "0.1.6",
     "icon": "https://movix.fun/movix.png",
     "type": "global",
-    "disabled": true,
+    "disabled": false,
     "hasSettings": true
+  },
+  {
+    "display_name": "Mugiwara-no-Streaming",
+    "value": "mugiwarastream",
+    "version": "1.0.21",
+    "icon": "https://raw.githubusercontent.com/NOUSSS/mugiwara-no-streaming-images/main/Logo.png",
+    "type": "anime",
+    "disabled": false
+  },
+  {
+    "display_name": "Sekai",
+    "value": "sekai",
+    "version": "1.0.27",
+    "icon": "https://sekai.one/favicon.ico",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "VoirAnime",
@@ -103,7 +161,7 @@
     "version": "1.3.2",
     "icon": "https://lh3.googleusercontent.com/728eE_dzDC7HWN9Cs2eGkQg4Vlk1CqCJj3T8aAQs50srttRUl6pVmmD0O4t1Zxn4fdiVpPzcoPAzNS2EuUre29Dulw=s60",
     "type": "anime",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "VoirAnime (Anisama)",
@@ -111,7 +169,15 @@
     "version": "0.2.0",
     "icon": "https://anisama.fr/assets/img/favicon/favicon-32x32.png",
     "type": "anime",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "VoiranimeBE",
+    "value": "voiranime-be",
+    "version": "0.1.2",
+    "icon": "https://voiranime.be/wp-content/uploads/2024/01/favicon.png",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "Jetanimes",
@@ -119,7 +185,15 @@
     "version": "0.3.0",
     "icon": "https://on.jetanimes.com/wp-content/uploads/2023/11/cropped-favicon-32x32-1.png",
     "type": "anime",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "SenAnimes",
+    "value": "senanimes",
+    "version": "0.1.3",
+    "icon": "https://senanimes.com/icon.svg",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "AnimeSite",
@@ -127,7 +201,15 @@
     "version": "0.3.1",
     "icon": "https://animesite.fr/anime-site-icon.ico",
     "type": "anime",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "VoirAnime.rip",
+    "value": "voiranime-rip",
+    "version": "1.0.18",
+    "icon": "https://voiranime.rip/img/icon.png",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "Vostfree",
@@ -135,7 +217,7 @@
     "version": "1.3.2",
     "icon": "https://vostfree.ws/templates/Animix/images/logo.png",
     "type": "anime",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "Nakios",
@@ -143,7 +225,7 @@
     "version": "1.1.1",
     "icon": "https://nakios.store/favicon.png",
     "type": "global",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "Papadustream",
@@ -151,7 +233,7 @@
     "version": "1.1.2",
     "icon": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/assets/papadustream.png",
     "type": "global",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "Wookafr",
@@ -159,7 +241,7 @@
     "version": "1.0.15",
     "icon": "https://wookafr.center/wp-content/uploads/2023/08/icon-192x192-1.webp",
     "type": "global",
-    "disabled": true
+    "disabled": false
   },
   {
     "display_name": "StreamZo",
@@ -167,7 +249,15 @@
     "version": "1.0.7",
     "icon": "https://streamzo.fr/static/favicon.ico",
     "type": "global",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "WaveAnime",
+    "value": "waveanime",
+    "version": "0.0.12",
+    "icon": "https://waveanime.fr/assets/favicon.ico",
+    "type": "global",
+    "disabled": false
   },
   {
     "display_name": "Neko-Sama",
@@ -175,7 +265,31 @@
     "version": "0.0.6",
     "icon": "https://animes-sama.su/wp-content/uploads/2026/04/Anime-sama-logo-icon.webp",
     "type": "anime",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "Franime",
+    "value": "franime",
+    "version": "0.1.0",
+    "icon": "https://franime.fr/favicon.ico",
+    "type": "anime",
+    "disabled": false
+  },
+  {
+    "display_name": "Voirdrama",
+    "value": "voirdrama",
+    "version": "0.0.4",
+    "icon": "https://voirdrama.to/favicon.ico",
+    "type": "global",
+    "disabled": false
+  },
+  {
+    "display_name": "FullAnime",
+    "value": "fullanime",
+    "version": "0.0.5",
+    "icon": "https://www.fullanime.fr/assets/img/MeteorLogo.png",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "Aniverse",
@@ -183,7 +297,15 @@
     "version": "0.3.0",
     "icon": "https://aniverse.fr/assets/icons/logo.png",
     "type": "anime",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "AnimeVOST.fr",
+    "value": "animevost-fr",
+    "version": "0.2.0",
+    "icon": "https://animevost.fr/favicon.ico",
+    "type": "anime",
+    "disabled": false
   },
   {
     "display_name": "Webflix",
@@ -191,7 +313,7 @@
     "version": "0.1.4",
     "icon": "https://webflix.art/favicon.ico",
     "type": "global",
-    "disabled": true,
+    "disabled": false,
     "hasSettings": true
   },
   {
@@ -200,6 +322,32 @@
     "version": "0.1.0",
     "icon": "https://moviebox01.com/favicon.png",
     "type": "global",
-    "disabled": true
+    "disabled": false
+  },
+  {
+    "display_name": "FlixVision",
+    "value": "flixvision",
+    "version": "0.1.0",
+    "icon": "https://flixvision.xyz/favicon.ico",
+    "type": "global",
+    "disabled": false,
+    "hasSettings": true
+  },
+  {
+    "display_name": "DessinAnime",
+    "value": "dessinanime",
+    "version": "0.1.0",
+    "icon": "https://dessinanime.cc/icon.svg",
+    "type": "anime",
+    "disabled": false
+  },
+  {
+    "display_name": "ToonAnime",
+    "value": "toonanime",
+    "version": "0.1.0",
+    "icon": "https://v3.toonanimetv.com/favicon.ico",
+    "type": "anime",
+    "disabled": false,
+    "hasSettings": true
   }
 ]

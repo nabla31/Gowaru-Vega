@@ -73,7 +73,7 @@ export const getStream = async function ({
 
     // Download and playback share the same verified direct-source list. There
     // are no DRM-specific fields or unverified embed URLs to expose.
-    return isDownload ? streams : streams;
+    return streams;
   } catch (error) {
     if (signal?.aborted) throw error;
     console.warn("[Coflix] stream failed:", error);

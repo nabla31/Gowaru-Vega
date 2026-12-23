@@ -4,15 +4,28 @@ Portage des 42 fournisseurs français de [Gowaru Nuvio Providers](https://github
 
 ## Installation dans Vega 6.0.1
 
-URL de source à ajouter dans Vega :
+URL de source recommandée à ajouter dans Vega (jsDelivr sur ce même dépôt, `manifest.json` en `application/json` et modules en `application/javascript`) :
+
+`https://cdn.jsdelivr.net/gh/nabla31/Gowaru-Vega@main/manifest.json`
+
+URL du dépôt GitHub (fonctionne aussi ; GitHub raw sert les `.js` en `text/plain`) :
 
 `https://github.com/nabla31/Gowaru-Vega`
 
-URL directe du manifeste :
+URL directe du manifeste GitHub :
 
 `https://raw.githubusercontent.com/nabla31/Gowaru-Vega/refs/heads/main/manifest.json`
 
 N'utilisez pas `https://raw.githubusercontent.com/nabla31/Gowaru-Vega/main/manifest.json` : Vega 6.0.1 refuse cette URL avec le message « Invalid source ».
+
+### Si l'installation affiche 404 ou si l'ancienne source est en cache
+
+1. Dans Vega : `Settings` → `Providers`.
+2. Supprimez l'ancienne source `nabla31` (menu de la source) puis relancez la source (icône actualiser en haut à droite).
+3. Ajoutez la source avec l'URL jsDelivr ci-dessus, puis actualisez.
+4. Appuyez sur `Install` sur le fournisseur voulu.
+
+Pour forcer jsDelivr à relire `main`, ouvrir `https://purge.jsdelivr.net/gh/nabla31/Gowaru-Vega@main/manifest.json` dans un navigateur.
 
 ## Comment ça fonctionne
 
@@ -46,7 +59,7 @@ npm run build                 # compile les 42 fournisseurs
 npm run build -- coflix       # compile un seul fournisseur
 ```
 
-Le script `scripts/build-providers.mjs` compile l'adaptateur avec esbuild, ajoute l'en-tête `// @vega-provider` / `// @vega-version`, embarque le bundle Nuvio dans `stream.js` et génère `settings.js` si besoin. Les fichiers de `dist/` doivent être commités : Vega les télécharge depuis le dépôt. Le workflow GitHub Actions `Build provider modules` reconstruit et commite `dist/` à chaque modification des sources.
+Le script `scripts/build-providers.mjs` compile l'adaptateur avec esbuild, ajoute l'en-tête `// @vega-provider` / `// @vega-version`, embarque le bundle Nuvio dans `stream.js` et génère `settings.js` si besoin. Les fichiers de `dist/` doivent être commités : Vega les télécharge depuis le dépôt.
 
 ## Test local
 
@@ -55,6 +68,13 @@ npm test
 ```
 
 `scripts/test-providers.mjs` charge les modules compilés comme le fait le bac à sable Vega, vérifie les exports et les en-têtes de version, teste le catalogue, la recherche, la fiche et les épisodes TMDB, puis demande de vrais flux à quelques fournisseurs. Ce test ne remplace pas un essai dans l'application Vega.
+
+Pour reproduire le parcours d'installation de Vega (manifeste puis les 6 fichiers de chaque fournisseur à l'URL exacte, avec en-têtes mobiles) :
+
+```bash
+node scripts/verify-install.mjs https://cdn.jsdelivr.net/gh/nabla31/Gowaru-Vega@main/manifest.json
+node scripts/verify-install.mjs https://github.com/nabla31/Gowaru-Vega
+```
 
 ## Validation
 

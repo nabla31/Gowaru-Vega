@@ -6,7 +6,8 @@
   "license": "GPL-3.0",
   "scripts": {
     "build": "node scripts/build-providers.mjs",
-    "test": "node scripts/test-providers.mjs"
+    "test": "node scripts/test-providers.mjs",
+    "verify:install": "node scripts/verify-install.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.27.2"

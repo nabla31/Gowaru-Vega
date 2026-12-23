@@ -39,7 +39,7 @@ Le dépôt combine donc les deux :
   - `meta.ts` : fiche du film ou de la série via TMDB, avec liens internes `nuvio://movie/<id>`, `nuvio://tv/<id>/season/<n>` et `nuvio://tv/<id>/season/<n>/episode/<p>`.
   - `episodes.ts` : liste des épisodes d'une saison via TMDB.
   - `stream.ts` : décode le lien, charge le bundle Nuvio, appelle `getStreams(tmdbId, mediaType, season, episode)`, puis convertit les flux (URL, type, qualité, en-têtes, sous-titres) au format Vega.
-- `dist/<value>/` : modules compilés pour Vega (`catalog.js`, `posts.js`, `meta.js`, `stream.js`, `episodes.js`, et `settings.js` si le fournisseur Nuvio a des réglages). Chaque `stream.js` embarque son bundle Nuvio.
+- `dist/<value>/` : modules compilés pour Vega (`catalog.js`, `posts.js`, `meta.js`, `stream.js`, `episodes.js`, et `settings.js` si le fournisseur Nuvio a des réglages). Chaque `stream.js` embarque son bundle Nuvio et le shim `crypto-js` attendu par le runtime QuickJS de Nuvio (`CryptoJS` global et `require('crypto-js')`).
 
 Les réglages Nuvio (`onSettings`) sont convertis en réglages Vega (`settings.js`). Les valeurs enregistrées dans Vega sont relues et exposées au bundle sous `globalThis.SCRAPER_SETTINGS`.
 
@@ -47,7 +47,7 @@ Les réglages Nuvio (`onSettings`) sont convertis en réglages Vega (`settings.j
 
 Les 42 fournisseurs sont activés dans `manifest.json` (`disabled: false`) et leurs modules `dist/` sont présents. 13 fournisseurs ont des réglages (`hasSettings: true`).
 
-Le code a été vérifié dans un modèle du bac à sable Vega (chargement des 210 modules, catalogue/recherche/fiche/épisodes TMDB, et flux réels pour Coflix, Nakios, Movix, Anime-Sama et VoirAnime). Il n'a pas encore été testé dans l'application Vega elle-même.
+Le banc de contrat Vega (`npm run bench`) charge les 42 fournisseurs dans le modèle du worker Vega, vérifie toutes les méthodes et formes attendues par `ProviderManager` (42/42 OK), puis demande de vrais flux. 17 fournisseurs résolvent au moins un flux ; les 25 autres échouent pour des causes externes documentées dans [BENCH.md](BENCH.md) (Cloudflare/403, domaine parqué ou mort, API régionalement bloquée, balisage de site changé). Il n'a pas encore été testé dans l'application Vega elle-même.
 
 Limites connues, héritées des sources Nuvio : certains sites bloquent les requêtes (Cloudflare/Turnstile) et renvoient 0 flux ; certains fournisseurs lents peuvent dépasser le délai de Vega (45 s).
 
@@ -75,6 +75,16 @@ Pour reproduire le parcours d'installation de Vega (manifeste puis les 6 fichier
 node scripts/verify-install.mjs https://cdn.jsdelivr.net/gh/nabla31/Gowaru-Vega@main/manifest.json
 node scripts/verify-install.mjs https://github.com/nabla31/Gowaru-Vega
 ```
+
+## Banc de contrat Vega
+
+```bash
+npm run bench -- --source local
+npm run bench -- --source github
+npm run bench -- --source jsdelivr
+```
+
+`scripts/vega-bench.mjs` reproduit le chargeur Vega (résolution de source, `parseManifestPayload`, URLs et en-têtes de version des modules, exécution `executeProvider` du worker avec `globalThis`/`self` masqués et `require = () => ({})`, contrôle des formes `ProviderManager`), puis exécute `getStream` sur des titres de test réels. Voir [BENCH.md](BENCH.md) pour le résultat détaillé et la liste des échecs externes.
 
 ## Validation
 

@@ -1,6 +1,5 @@
 import { Info, Link, ProviderContext } from "../types";
 import {
-  coflixEpisodeRows,
   coflixGetEpisodes,
   coflixGetMovieRecord,
   coflixSlugFromLink,

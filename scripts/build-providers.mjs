@@ -10,11 +10,15 @@ const adapterDir = path.join(providersDir, "nuvio");
 const distDir = path.join(root, "dist");
 const modules = ["catalog", "posts", "meta", "stream", "episodes"];
 
-const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(root, "manifest.json"), "utf8"),
+);
 const entries = manifest.filter((entry) => entry && entry.type !== "source");
 
 const requested = process.argv.slice(2);
-const selected = entries.filter((entry) => requested.length === 0 || requested.includes(entry.value));
+const selected = entries.filter(
+  (entry) => requested.length === 0 || requested.includes(entry.value),
+);
 
 if (selected.length === 0) {
   console.error("No matching manifest entries to build.");
@@ -22,21 +26,29 @@ if (selected.length === 0) {
 }
 
 function createHeader(entry) {
-  if (!/^[A-Za-z0-9_.-]+$/.test(entry.value) || !/^[A-Za-z0-9_.+-]+$/.test(entry.version)) {
+  if (
+    !/^[A-Za-z0-9_.-]+$/.test(entry.value) ||
+    !/^[A-Za-z0-9_.+-]+$/.test(entry.version)
+  ) {
     throw new Error(`Invalid manifest value or version for "${entry.value}"`);
   }
   return `// @vega-provider ${entry.value}\n// @vega-version ${entry.version}\n`;
 }
 
+// The Vega sandbox evaluates each module with an `exports` object and no
+// CommonJS `module`. Replace esbuild's module.exports wrapper with direct
+// `exports.<name> = <local>` assignments, as the upstream vega-providers build does.
 function toDirectExports(code) {
   const exportMatch = code.match(/__export\((\w+),\s*\{([^}]+)\}\);/);
   if (!exportMatch) return code;
+
   const assignments = exportMatch[2]
     .split(",")
     .map((item) => item.trim().match(/(\w+):\s*\(\)\s*=>\s*(\w+)/))
     .filter(Boolean)
     .map((match) => `exports.${match[1]} = ${match[2]};`)
     .join("\n");
+
   code = code.replace(/module\.exports\s*=\s*__toCommonJS\(\w+\);/g, "");
   code = code.replace(/0\s*&&\s*\(module\.exports\s*=\s*\{[^}]*\}\);?/g, "");
   if (!assignments) return code;
@@ -57,11 +69,14 @@ async function compileAdapter(moduleName) {
     treeShaking: true,
     outfile: `${moduleName}.js`,
   });
+
   let code = result.outputFiles[0].text;
   code = code.replace(/require\(['"]node:.*?['"]\)/g, "{}");
   return toDirectExports(code);
 }
 
+// Runs a Nuvio bundle with the functions the Nuvio app injects. Only
+// initialization and onSettings() run here, so no network is needed.
 function loadNuvioExports(source) {
   const sandbox = {
     module: { exports: {} },
@@ -72,7 +87,12 @@ function loadNuvioExports(source) {
     clearTimeout,
     setInterval,
     clearInterval,
-    fetch: async () => ({ ok: false, status: 0, text: async () => "", json: async () => null }),
+    fetch: async () => ({
+      ok: false,
+      status: 0,
+      text: async () => "",
+      json: async () => null,
+    }),
     URL,
     URLSearchParams,
     AbortController,
@@ -94,14 +114,25 @@ function convertSettings(items) {
   if (!Array.isArray(items)) return fields;
   for (const item of items) {
     if (!item || typeof item !== "object" || !item.key) continue;
-    if (!["text", "toggle", "select", "multiselect", "number"].includes(item.type)) continue;
-    const field = { key: String(item.key), type: item.type, label: String(item.label || item.key) };
+    if (!["text", "toggle", "select", "multiselect", "number"].includes(item.type)) {
+      continue;
+    }
+    const field = {
+      key: String(item.key),
+      type: item.type,
+      label: String(item.label || item.key),
+    };
     if (item.description) field.description = String(item.description);
     if (item.placeholder) field.placeholder = String(item.placeholder);
     if (item.defaultValue !== undefined) field.defaultValue = item.defaultValue;
     if (item.type === "select" || item.type === "multiselect") {
       field.options = Array.isArray(item.options)
-        ? item.options.filter((option) => option && option.value !== undefined).map((option) => ({ label: String(option.label || option.value), value: String(option.value) }))
+        ? item.options
+            .filter((option) => option && option.value !== undefined)
+            .map((option) => ({
+              label: String(option.label || option.value),
+              value: String(option.value),
+            }))
         : [];
     }
     fields.push(field);
@@ -127,24 +158,62 @@ async function createSettingsModule(source, entry, header) {
   }
   const fields = convertSettings(layout);
   if (fields.length === 0) return null;
-  return header + `exports.getSettingsSchema = async function () {\n  return ${JSON.stringify(fields, null, 2)};\n};\n`;
+  return (
+    header +
+    `exports.getSettingsSchema = async function () {\n  return ${JSON.stringify(fields, null, 2)};\n};\n`
+  );
 }
 
-function wrapNuvioBundle(source) {
+// Nuvio's QuickJS runtime injects crypto-js as global CryptoJS and
+// `require('crypto-js')`, and does not provide Node's `crypto` module or a
+// permissive require(). Vega's sandbox provides neither CryptoJS nor a
+// throwing require (its require returns {}), which makes feature detection
+// pick the Node branch and fail later (e.g. MovieBox HMAC-MD5, AES fallbacks).
+// Bundle real crypto-js so these providers get the same runtime they expect.
+async function buildCryptoJsBundle() {
+  const result = await build({
+    stdin: {
+      contents: 'module.exports = require("crypto-js");',
+      resolveDir: root,
+      loader: "js",
+    },
+    bundle: true,
+    minify: true,
+    platform: "browser",
+    format: "iife",
+    globalName: "__NuvioCryptoJS",
+    target: "es2015",
+    write: false,
+  });
+  return result.outputFiles[0].text.trim();
+}
+
+// The Nuvio bundle is evaluated inside the Vega sandbox module scope. A local
+// `globalThis` receives the Vega kvStore settings as SCRAPER_SETTINGS, which is
+// where the Nuvio providers read their user settings.
+function wrapNuvioBundle(source, cryptoJsCode) {
   return (
     "function __loadNuvioProvider(__vegaGlobals) {\n" +
+    cryptoJsCode +
+    "\n  var CryptoJS = __NuvioCryptoJS;\n" +
     "  var globalThis = __vegaGlobals || {};\n" +
     "  var self = globalThis;\n" +
     "  var global = globalThis;\n" +
     "  var module = { exports: {} };\n" +
     "  var exports = module.exports;\n" +
+    "  function require(id) {\n" +
+    "    if (id === 'crypto-js') return CryptoJS;\n" +
+    "    throw new Error('Module ' + id + ' is unavailable in the Vega sandbox');\n" +
+    "  }\n" +
     source +
     "\n  return module.exports;\n" +
     "}\n"
   );
 }
 
-console.log("Compiling Vega adapter modules...");
+console.log(`Compiling Vega adapter modules...`);
+const cryptoJsCode = await buildCryptoJsBundle();
+console.log(`  crypto-js shim compiled (${cryptoJsCode.length} bytes)`);
 const adapterCode = {};
 for (const moduleName of modules) {
   adapterCode[moduleName] = await compileAdapter(moduleName);
@@ -162,7 +231,10 @@ for (const entry of selected) {
   fs.mkdirSync(outPath, { recursive: true });
 
   for (const moduleName of modules) {
-    const code = header + (moduleName === "stream" ? wrapNuvioBundle(source) : "") + adapterCode[moduleName];
+    const code =
+      header +
+      (moduleName === "stream" ? wrapNuvioBundle(source, cryptoJsCode) : "") +
+      adapterCode[moduleName];
     fs.writeFileSync(path.join(outPath, `${moduleName}.js`), code);
   }
 
@@ -174,7 +246,9 @@ for (const entry of selected) {
     fs.rmSync(settingsPath, { force: true });
   }
 
-  console.log(`Built ${entry.value}: ${modules.join(", ")}${settingsCode ? ", settings" : ""}`);
+  console.log(
+    `Built ${entry.value}: ${modules.join(", ")}${settingsCode ? ", settings" : ""}`,
+  );
 }
 
 console.log(`Built ${selected.length} provider(s).`);

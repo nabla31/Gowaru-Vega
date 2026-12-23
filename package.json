@@ -7,9 +7,11 @@
   "scripts": {
     "build": "node scripts/build-providers.mjs",
     "test": "node scripts/test-providers.mjs",
-    "verify:install": "node scripts/verify-install.mjs"
+    "verify:install": "node scripts/verify-install.mjs",
+    "bench": "node scripts/vega-bench.mjs"
   },
   "devDependencies": {
+    "crypto-js": "^4.2.0",
     "esbuild": "^0.27.2"
   }
 }

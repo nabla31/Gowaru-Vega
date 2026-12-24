@@ -248,6 +248,7 @@ function readSettings(providerContext) {
   });
 }
 __name(readSettings, "readSettings");
+var DEFAULT_STREAM_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 function sanitizeHeaders(raw) {
   if (!raw || typeof raw !== "object") return void 0;
   const headers = {};
@@ -259,6 +260,20 @@ function sanitizeHeaders(raw) {
   return Object.keys(headers).length > 0 ? headers : void 0;
 }
 __name(sanitizeHeaders, "sanitizeHeaders");
+function completeHeaders(raw) {
+  const headers = sanitizeHeaders(raw) || {};
+  const findKey = /* @__PURE__ */ __name((name) => Object.keys(headers).find((key) => key.toLowerCase() === name), "findKey");
+  if (!findKey("user-agent")) headers["User-Agent"] = DEFAULT_STREAM_UA;
+  const refererKey = findKey("referer");
+  if (!findKey("origin") && refererKey) {
+    try {
+      headers["Origin"] = new URL(headers[refererKey]).origin;
+    } catch (e) {
+    }
+  }
+  return Object.keys(headers).length > 0 ? headers : void 0;
+}
+__name(completeHeaders, "completeHeaders");
 function normalizeType(rawType, url) {
   const value = String(rawType || "").trim().toLowerCase();
   if (value === "hls" || value === "m3u8" || /\.m3u8(?:$|[?#])/i.test(url)) {
@@ -349,7 +364,7 @@ var getStream = /* @__PURE__ */ __name(function(_0) {
         const url = String(item.url || item.link || "").trim();
         if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
         seen.add(url);
-        const headers = sanitizeHeaders(item.headers);
+        const headers = completeHeaders(item.headers);
         const quality = typeof item.quality === "string" && item.quality.trim() ? item.quality.trim() : void 0;
         const baseName = String(
           item.name || item.provider || item.title || "Nuvio"

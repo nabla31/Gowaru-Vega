@@ -52,6 +52,9 @@ async function readSettings(
   return settings;
 }
 
+const DEFAULT_STREAM_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
+
 function sanitizeHeaders(raw: unknown): Record<string, string> | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const headers: Record<string, string> = {};
@@ -59,6 +62,25 @@ function sanitizeHeaders(raw: unknown): Record<string, string> | undefined {
     if (value === undefined || value === null) continue;
     if (typeof value === "object") continue;
     headers[String(key)] = String(value);
+  }
+  return Object.keys(headers).length > 0 ? headers : undefined;
+}
+
+// Some Nuvio streams only carry Referer (or nothing). Players and Vega's HLS
+// downloader need a browser User-Agent for several CDNs; derive Origin from
+// Referer when the provider did not set one.
+function completeHeaders(raw: unknown): Record<string, string> | undefined {
+  const headers = sanitizeHeaders(raw) || {};
+  const findKey = (name: string) =>
+    Object.keys(headers).find((key) => key.toLowerCase() === name);
+  if (!findKey("user-agent")) headers["User-Agent"] = DEFAULT_STREAM_UA;
+  const refererKey = findKey("referer");
+  if (!findKey("origin") && refererKey) {
+    try {
+      headers["Origin"] = new URL(headers[refererKey]).origin;
+    } catch {
+      // Keep the provider headers when Referer is not a valid URL.
+    }
   }
   return Object.keys(headers).length > 0 ? headers : undefined;
 }
@@ -172,7 +194,7 @@ export const getStream = async function ({
       if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
       seen.add(url);
 
-      const headers = sanitizeHeaders(item.headers);
+      const headers = completeHeaders(item.headers);
       const quality =
         typeof item.quality === "string" && item.quality.trim()
           ? item.quality.trim()
